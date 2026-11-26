@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+coverage/
+*.log
+.DS_Store
+
+# Documentation files excluded from the GitHub push by request
+DOCUMENTATION.md
+DOCUMENTATION.html
+SimplePOS_Documentation.pdf
