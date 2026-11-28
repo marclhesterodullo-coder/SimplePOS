@@ -10,10 +10,14 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UserQueryDto } from './dto/user-query.dto';
 import { User } from './entities/user.entity';
+import { AuthService } from '../auth/auth.service';
 
 @Injectable()
 export class UsersService {
-  constructor(@InjectRepository(User) private readonly users: Repository<User>) {}
+  constructor(
+    @InjectRepository(User) private readonly users: Repository<User>,
+    private readonly auth: AuthService,
+  ) {}
 
   async findAll(query: UserQueryDto) {
     const [items, total] = await this.users.findAndCount({
@@ -43,7 +47,8 @@ export class UsersService {
       ...dto,
       password: await bcrypt.hash(dto.password, 12),
     });
-    return this.safeUser(await this.users.save(user));
+    await this.users.save(user);
+    return this.auth.login({ username: dto.username, password: dto.password });
   }
 
   async update(id: number, dto: UpdateUserDto) {

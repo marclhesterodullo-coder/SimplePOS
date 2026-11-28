@@ -7,6 +7,7 @@
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
     { "key": "token", "value": "" },
+    { "key": "createdUserToken", "value": "" },
     { "key": "userId", "value": "1" },
     { "key": "categoryId", "value": "1" },
     { "key": "productId", "value": "1" },
@@ -24,7 +25,7 @@
       },
       "event": [{
         "listen": "test",
-        "script": { "exec": ["const body = pm.response.json();", "pm.collectionVariables.set('token', body.accessToken);"] }
+        "script": { "exec": ["const body = pm.response.json();", "pm.collectionVariables.set('token', body.accessToken);", "pm.collectionVariables.set('userId', body.user.id);"] }
       }]
     },
     {
@@ -41,7 +42,7 @@
       "item": [
         { "name": "List users", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/users?page=1&limit=10", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } } },
         { "name": "Get user", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/users/{{userId}}", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } } },
-        { "name": "Create user", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Demo Employee\",\n  \"username\": \"employee\",\n  \"password\": \"Employee@123\",\n  \"role\": \"employee\"\n}" }, "url": "{{baseUrl}}/users", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } } },
+        { "name": "Create user", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Demo Employee\",\n  \"username\": \"employee\",\n  \"password\": \"Employee@123\",\n  \"role\": \"employee\"\n}" }, "url": "{{baseUrl}}/users", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } }, "event": [{ "listen": "test", "script": { "exec": ["const body = pm.response.json();", "pm.collectionVariables.set('createdUserToken', body.accessToken);", "pm.collectionVariables.set('userId', body.user.id);"] } }] },
         { "name": "Update user", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Updated Employee\"\n}" }, "url": "{{baseUrl}}/users/{{userId}}", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } } },
         { "name": "Delete user", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/users/{{userId}}", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } } }
       ]
@@ -71,7 +72,7 @@
       "item": [
         { "name": "List sales", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/sales?page=1&limit=10", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } } },
         { "name": "Get sale", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/sales/{{saleId}}", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } } },
-        { "name": "Create sale", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"paymentMethod\": \"cash\"\n}" }, "url": "{{baseUrl}}/sales", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } } },
+        { "name": "Create sale", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"userId\": {{userId}},\n  \"paymentMethod\": \"cash\"\n}" }, "url": "{{baseUrl}}/sales", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } }, "event": [{ "listen": "test", "script": { "exec": ["const body = pm.response.json();", "pm.collectionVariables.set('saleId', body.id);"] } }] },
         { "name": "Update sale payment", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"paymentMethod\": \"card\"\n}" }, "url": "{{baseUrl}}/sales/{{saleId}}", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } } },
         { "name": "List sale items", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/sales/{{saleId}}/sale-items", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } } },
         { "name": "Add sale item", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"productId\": 1,\n  \"quantity\": 2\n}" }, "url": "{{baseUrl}}/sales/{{saleId}}/sale-items", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] } } },
